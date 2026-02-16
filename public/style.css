@@ -1,0 +1,97 @@
+body {
+    margin: 0;
+    font-family: 'Georgia', serif;
+    background: #f8f4ef;
+    color: #333;
+}
+
+header {
+    background: linear-gradient(to bottom, #f8f4ef, #ffffff);
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.logo {
+    font-size: 42px;
+    color: #b08d57;
+    letter-spacing: 2px;
+}
+
+nav {
+    margin-top: 20px;
+}
+
+nav a {
+    margin: 0 15px;
+    text-decoration: none;
+    color: #b08d57;
+    font-weight: bold;
+}
+
+.hero {
+    padding: 80px 20px;
+    text-align: center;
+    background: radial-gradient(circle, #fff8ec, #f8f4ef);
+}
+
+.hero h1 {
+    font-size: 48px;
+    color: #b08d57;
+}
+
+.btn {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 12px 30px;
+    background: #b08d57;
+    color: white;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background: #8c6d3f;
+}
+
+.products {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    padding: 60px 20px;
+    flex-wrap: wrap;
+}
+
+.card {
+    background: white;
+    width: 300px;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    text-align: center;
+}
+
+.card img {
+    width: 100%;
+    border-radius: 10px;
+}
+
+.cart {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #b08d57;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+footer {
+    background: #b08d57;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+}

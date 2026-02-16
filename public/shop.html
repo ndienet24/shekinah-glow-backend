@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Shekinah Glow | Shop</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://js.paystack.co/v1/inline.js"></script>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #faf8f5;
+    margin: 0;
+}
+
+header {
+    background: #111;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+
+.products {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin: 40px;
+    flex-wrap: wrap;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    width: 250px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    text-align: center;
+    border-radius: 10px;
+}
+
+.card img {
+    width: 100%;
+    border-radius: 10px;
+}
+
+.btn {
+    background: black;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.btn:hover {
+    background: #444;
+}
+
+.cart {
+    background: white;
+    padding: 20px;
+    margin: 40px auto;
+    width: 60%;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    border-radius: 10px;
+}
+</style>
+
+</head>
+<body>
+
+<header>
+<h1>Shekinah Glow</h1>
+<p>Luxury Candles & Diffusers</p>
+</header>
+
+<div class="products">
+
+<div class="card">
+<img src="candle.png">
+<h3>Luxury Faith Candle</h3>
+<p>R100</p>
+<input type="number" id="qtyCandle" value="1" min="1">
+<button class="btn" onclick="addToCart('Luxury Faith Candle', 100, 'qtyCandle')">Add to Cart</button>
+</div>
+
+<div class="card">
+<img src="diffuser.png">
+<h3>Signature Reed Diffuser</h3>
+<p>R120</p>
+<input type="number" id="qtyDiffuser" value="1" min="1">
+<button class="btn" onclick="addToCart('Signature Reed Diffuser', 120, 'qtyDiffuser')">Add to Cart</button>
+</div>
+
+</div>
+
+<div class="cart">
+<h2>Your Cart</h2>
+<div id="cartItems"></div>
+<h3>Total: R<span id="total">0</span></h3>
+
+<br>
+<input type="email" id="customerEmail" placeholder="Enter your email" required>
+<br><br>
+
+<button class="btn" onclick="payWithPaystack()">Pay with Card</button>
+<button class="btn" onclick="checkoutWhatsApp()">WhatsApp Order</button>
+</div>
+
+<script>
+let cart = [];
+
+function addToCart(name, price, qtyId) {
+    let quantity = parseInt(document.getElementById(qtyId).value);
+
+    let existing = cart.find(item => item.name === name);
+
+    if(existing) {
+        existing.quantity += quantity;
+    } else {
+        cart.push({ name, price, quantity });
+    }
+
+    updateCart();
+}
+
+function updateCart() {
+    let cartDiv = document.getElementById("cartItems");
+    cartDiv.innerHTML = "";
+    let total = 0;
+
+    cart.forEach(item => {
+        let itemTotal = item.price * item.quantity;
+        total += itemTotal;
+
+        cartDiv.innerHTML += `
+            <p>${item.name} (x${item.quantity}) - R${itemTotal}</p>
+        `;
+    });
+
+    document.getElementById("total").innerText = total;
+}
+
+function getTotal() {
+    return cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+}
+
+function payWithPaystack() {
+    let email = document.getElementById("customerEmail").value;
+    let total = getTotal();
+
+    if(!email) {
+        alert("Please enter your email.");
+        return;
+    }
+
+    if(total === 0) {
+        alert("Your cart is empty.");
+        return;
+    }
+
+    let handler = PaystackPop.setup({
+        key: 'pk_test_236b1edf5af98db84889b53387f3ae489d259b04',
+        email: email,
+        amount: total * 100,
+        currency: "ZAR",
+        callback: function(response){
+
+            fetch('/api/payments/verify-paystack', {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    reference: response.reference,
+                    customer: {
+                        name: "Customer",
+                        email: email,
+                        items: cart
+                    }
+                })
+            });
+
+            alert("Payment Successful!");
+            cart = [];
+            updateCart();
+            document.getElementById("customerEmail").value = "";
+        },
+        onClose: function(){
+            alert('Transaction cancelled');
+        }
+    });
+
+    handler.openIframe();
+}
+
+function checkoutWhatsApp() {
+    let total = getTotal();
+
+    if(total === 0) {
+        alert("Your cart is empty.");
+        return;
+    }
+
+    let message = "Hello Shekinah Glow, I would like to order:\n";
+    cart.forEach(item => {
+        message += `${item.name} x${item.quantity} - R${item.price * item.quantity}\n`;
+    });
+    message += "\nTotal: R" + total;
+
+    window.open("https://wa.me/27825595362?text=" + encodeURIComponent(message));
+}
+</script>
+
+</body>
+</html>
+
